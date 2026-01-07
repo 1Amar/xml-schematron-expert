@@ -1,0 +1,26 @@
+{
+  "name": "xml-schematron-expert",
+  "version": "1.0.0",
+  "description": "Expert XML, XSD schema, Schematron, XSLT, and e-invoicing (UBL, PEPPOL, EN16931) specialist for validation, transformation, and debugging",
+  "author": {
+    "name": "Amar Pattanshetti",
+    "email": "amarpro.signin@gmail.com"
+  },
+  "homepage": "https://github.com/1Amar/xml-schematron-expert",
+  "repository": "https://github.com/1Amar/xml-schematron-expert",
+  "license": "MIT",
+  "keywords": [
+    "xml",
+    "xsd",
+    "schematron",
+    "xslt",
+    "xpath",
+    "validation",
+    "ubl",
+    "peppol",
+    "e-invoicing",
+    "en16931",
+    "zugferd",
+    "factur-x"
+  ]
+}

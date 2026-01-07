@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample Invoice XML demonstrating common patterns -->
+<Invoice xmlns="http://example.com/invoice"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://example.com/invoice invoice.xsd">
+
+  <!-- Header Information -->
+  <InvoiceNumber>INV-2024-00123</InvoiceNumber>
+  <IssueDate>2024-01-15</IssueDate>
+  <DueDate>2024-02-15</DueDate>
+  <Currency>EUR</Currency>
+  <InvoiceType>380</InvoiceType>
+
+  <!-- Seller/Supplier -->
+  <Seller>
+    <Name>ACME Corporation</Name>
+    <TaxId>NL123456789B01</TaxId>
+    <Address>
+      <Street>Innovation Street 42</Street>
+      <City>Amsterdam</City>
+      <PostalCode>1011AB</PostalCode>
+      <Country>NL</Country>
+    </Address>
+    <Contact>
+      <Email>invoicing@acme.example</Email>
+      <Phone>+31 20 123 4567</Phone>
+    </Contact>
+  </Seller>
+
+  <!-- Buyer/Customer -->
+  <Buyer>
+    <Name>TechStart BV</Name>
+    <TaxId>NL987654321B01</TaxId>
+    <Address>
+      <Street>Startup Boulevard 1</Street>
+      <City>Rotterdam</City>
+      <PostalCode>3011AA</PostalCode>
+      <Country>NL</Country>
+    </Address>
+    <Contact>
+      <Email>ap@techstart.example</Email>
+    </Contact>
+  </Buyer>
+
+  <!-- Line Items -->
+  <LineItems>
+    <LineItem lineNumber="1">
+      <Description>Software Development Services</Description>
+      <Quantity unit="HUR">40</Quantity>
+      <UnitPrice>125.00</UnitPrice>
+      <Amount>5000.00</Amount>
+      <TaxCategory>S</TaxCategory>
+      <TaxPercent>21</TaxPercent>
+    </LineItem>
+    <LineItem lineNumber="2">
+      <Description>Cloud Hosting (Monthly)</Description>
+      <Quantity unit="MON">1</Quantity>
+      <UnitPrice>299.00</UnitPrice>
+      <Amount>299.00</Amount>
+      <TaxCategory>S</TaxCategory>
+      <TaxPercent>21</TaxPercent>
+    </LineItem>
+    <LineItem lineNumber="3">
+      <Description>Technical Documentation</Description>
+      <Quantity unit="C62">1</Quantity>
+      <UnitPrice>750.00</UnitPrice>
+      <Amount>750.00</Amount>
+      <TaxCategory>S</TaxCategory>
+      <TaxPercent>21</TaxPercent>
+    </LineItem>
+  </LineItems>
+
+  <!-- Tax Summary -->
+  <TaxSummary>
+    <TaxLine>
+      <TaxCategory>S</TaxCategory>
+      <TaxPercent>21</TaxPercent>
+      <TaxableAmount>6049.00</TaxableAmount>
+      <TaxAmount>1270.29</TaxAmount>
+    </TaxLine>
+  </TaxSummary>
+
+  <!-- Totals -->
+  <Totals>
+    <SubTotal>6049.00</SubTotal>
+    <TaxTotal>1270.29</TaxTotal>
+    <GrandTotal>7319.29</GrandTotal>
+    <PayableAmount>7319.29</PayableAmount>
+  </Totals>
+
+  <!-- Payment Information -->
+  <PaymentTerms>
+    <DueInDays>30</DueInDays>
+    <PaymentMethod>BankTransfer</PaymentMethod>
+    <BankAccount>
+      <IBAN>NL91ABNA0417164300</IBAN>
+      <BIC>ABNANL2A</BIC>
+      <AccountName>ACME Corporation</AccountName>
+    </BankAccount>
+    <PaymentReference>INV-2024-00123</PaymentReference>
+  </PaymentTerms>
+
+  <!-- Notes -->
+  <Notes>
+    <Note>Thank you for your business!</Note>
+    <Note>Payment within 30 days of invoice date.</Note>
+  </Notes>
+
+</Invoice>

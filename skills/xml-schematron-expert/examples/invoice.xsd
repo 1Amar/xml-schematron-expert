@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample XSD Schema for Invoice -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:inv="http://example.com/invoice"
+           targetNamespace="http://example.com/invoice"
+           elementFormDefault="qualified">
+
+  <!-- Root Element -->
+  <xs:element name="Invoice" type="inv:InvoiceType"/>
+
+  <!-- Invoice Type -->
+  <xs:complexType name="InvoiceType">
+    <xs:sequence>
+      <xs:element name="InvoiceNumber" type="inv:InvoiceNumberType"/>
+      <xs:element name="IssueDate" type="xs:date"/>
+      <xs:element name="DueDate" type="xs:date"/>
+      <xs:element name="Currency" type="inv:CurrencyCodeType"/>
+      <xs:element name="InvoiceType" type="inv:InvoiceTypeCodeType"/>
+      <xs:element name="Seller" type="inv:PartyType"/>
+      <xs:element name="Buyer" type="inv:PartyType"/>
+      <xs:element name="LineItems" type="inv:LineItemsType"/>
+      <xs:element name="TaxSummary" type="inv:TaxSummaryType"/>
+      <xs:element name="Totals" type="inv:TotalsType"/>
+      <xs:element name="PaymentTerms" type="inv:PaymentTermsType" minOccurs="0"/>
+      <xs:element name="Notes" type="inv:NotesType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Invoice Number (restricted string) -->
+  <xs:simpleType name="InvoiceNumberType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+      <xs:pattern value="[A-Za-z0-9\-]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Currency Code (ISO 4217) -->
+  <xs:simpleType name="CurrencyCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EUR"/>
+      <xs:enumeration value="USD"/>
+      <xs:enumeration value="GBP"/>
+      <xs:enumeration value="CHF"/>
+      <xs:enumeration value="SEK"/>
+      <xs:enumeration value="NOK"/>
+      <xs:enumeration value="DKK"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Invoice Type Code (UNTDID 1001 subset) -->
+  <xs:simpleType name="InvoiceTypeCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="380"/>  <!-- Commercial Invoice -->
+      <xs:enumeration value="381"/>  <!-- Credit Note -->
+      <xs:enumeration value="383"/>  <!-- Debit Note -->
+      <xs:enumeration value="384"/>  <!-- Corrected Invoice -->
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Party Type (Seller/Buyer) -->
+  <xs:complexType name="PartyType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="TaxId" type="inv:TaxIdType" minOccurs="0"/>
+      <xs:element name="Address" type="inv:AddressType"/>
+      <xs:element name="Contact" type="inv:ContactType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Tax ID (VAT number pattern) -->
+  <xs:simpleType name="TaxIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}[A-Za-z0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Address Type -->
+  <xs:complexType name="AddressType">
+    <xs:sequence>
+      <xs:element name="Street" type="xs:string"/>
+      <xs:element name="City" type="xs:string"/>
+      <xs:element name="PostalCode" type="xs:string"/>
+      <xs:element name="Country" type="inv:CountryCodeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Country Code (ISO 3166-1 alpha-2) -->
+  <xs:simpleType name="CountryCodeType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Contact Type -->
+  <xs:complexType name="ContactType">
+    <xs:sequence>
+      <xs:element name="Email" type="inv:EmailType" minOccurs="0"/>
+      <xs:element name="Phone" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Email Type -->
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Line Items Container -->
+  <xs:complexType name="LineItemsType">
+    <xs:sequence>
+      <xs:element name="LineItem" type="inv:LineItemType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Line Item Type -->
+  <xs:complexType name="LineItemType">
+    <xs:sequence>
+      <xs:element name="Description" type="xs:string"/>
+      <xs:element name="Quantity" type="inv:QuantityType"/>
+      <xs:element name="UnitPrice" type="inv:MonetaryType"/>
+      <xs:element name="Amount" type="inv:MonetaryType"/>
+      <xs:element name="TaxCategory" type="inv:TaxCategoryType"/>
+      <xs:element name="TaxPercent" type="inv:PercentType"/>
+    </xs:sequence>
+    <xs:attribute name="lineNumber" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <!-- Quantity with Unit -->
+  <xs:complexType name="QuantityType">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="unit" type="inv:UnitCodeType" use="required"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Unit Code (UN/ECE Rec 20 subset) -->
+  <xs:simpleType name="UnitCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="C62"/>  <!-- One (piece) -->
+      <xs:enumeration value="HUR"/>  <!-- Hour -->
+      <xs:enumeration value="DAY"/>  <!-- Day -->
+      <xs:enumeration value="MON"/>  <!-- Month -->
+      <xs:enumeration value="KGM"/>  <!-- Kilogram -->
+      <xs:enumeration value="MTR"/>  <!-- Metre -->
+      <xs:enumeration value="LTR"/>  <!-- Litre -->
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Monetary Amount (2 decimal places) -->
+  <xs:simpleType name="MonetaryType">
+    <xs:restriction base="xs:decimal">
+      <xs:fractionDigits value="2"/>
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Tax Category -->
+  <xs:simpleType name="TaxCategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="S"/>   <!-- Standard rate -->
+      <xs:enumeration value="Z"/>   <!-- Zero rated -->
+      <xs:enumeration value="E"/>   <!-- Exempt -->
+      <xs:enumeration value="AE"/>  <!-- Reverse charge -->
+      <xs:enumeration value="K"/>   <!-- Intra-community -->
+      <xs:enumeration value="G"/>   <!-- Export -->
+      <xs:enumeration value="O"/>   <!-- Outside scope -->
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Percentage -->
+  <xs:simpleType name="PercentType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Tax Summary -->
+  <xs:complexType name="TaxSummaryType">
+    <xs:sequence>
+      <xs:element name="TaxLine" type="inv:TaxLineType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Tax Line -->
+  <xs:complexType name="TaxLineType">
+    <xs:sequence>
+      <xs:element name="TaxCategory" type="inv:TaxCategoryType"/>
+      <xs:element name="TaxPercent" type="inv:PercentType"/>
+      <xs:element name="TaxableAmount" type="inv:MonetaryType"/>
+      <xs:element name="TaxAmount" type="inv:MonetaryType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Totals -->
+  <xs:complexType name="TotalsType">
+    <xs:sequence>
+      <xs:element name="SubTotal" type="inv:MonetaryType"/>
+      <xs:element name="TaxTotal" type="inv:MonetaryType"/>
+      <xs:element name="GrandTotal" type="inv:MonetaryType"/>
+      <xs:element name="PayableAmount" type="inv:MonetaryType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Payment Terms -->
+  <xs:complexType name="PaymentTermsType">
+    <xs:sequence>
+      <xs:element name="DueInDays" type="xs:positiveInteger" minOccurs="0"/>
+      <xs:element name="PaymentMethod" type="inv:PaymentMethodType"/>
+      <xs:element name="BankAccount" type="inv:BankAccountType" minOccurs="0"/>
+      <xs:element name="PaymentReference" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Payment Method -->
+  <xs:simpleType name="PaymentMethodType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="BankTransfer"/>
+      <xs:enumeration value="CreditCard"/>
+      <xs:enumeration value="DirectDebit"/>
+      <xs:enumeration value="Cash"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Bank Account -->
+  <xs:complexType name="BankAccountType">
+    <xs:sequence>
+      <xs:element name="IBAN" type="inv:IBANType"/>
+      <xs:element name="BIC" type="inv:BICType" minOccurs="0"/>
+      <xs:element name="AccountName" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- IBAN -->
+  <xs:simpleType name="IBANType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}[0-9]{2}[A-Z0-9]{4}[0-9]{7}([A-Z0-9]?){0,16}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- BIC -->
+  <xs:simpleType name="BICType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Notes -->
+  <xs:complexType name="NotesType">
+    <xs:sequence>
+      <xs:element name="Note" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>
