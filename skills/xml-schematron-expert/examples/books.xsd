@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XSD schema for the catalog XML embedded in Books.xml -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="unqualified">
+
+  <xs:element name="catalog" type="CatalogType"/>
+
+  <xs:complexType name="CatalogType">
+    <xs:sequence>
+      <xs:element name="book" type="BookType" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="BookType">
+    <xs:sequence>
+      <xs:element name="author" type="xs:string"/>
+      <xs:element name="title" type="xs:string"/>
+      <xs:element name="genre" type="GenreType"/>
+      <xs:element name="price" type="PriceType"/>
+      <xs:element name="publish_date" type="xs:date"/>
+      <xs:element name="description" type="xs:string"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="BookIdType" use="required"/>
+  </xs:complexType>
+
+  <xs:simpleType name="BookIdType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="bk[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GenreType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Computer"/>
+      <xs:enumeration value="Fantasy"/>
+      <xs:enumeration value="Romance"/>
+      <xs:enumeration value="Horror"/>
+      <xs:enumeration value="Science Fiction"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PriceType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

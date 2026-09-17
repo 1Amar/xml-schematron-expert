@@ -1,0 +1,251 @@
+name: xml-schematron-expert
+description: >-
+  Expert XML, XSD schema, and Schematron validation specialist. Use when working
+  with XML files, creating or validating XSD schemas, writing Schematron
+  business rules, fixing XML namespace issues, transforming XML with XSLT, or
+  debugging XML validation errors.
+allowed-tools:
+  - Read
+  - Write
+  - Grep
+  - Glob
+  - Bash
+title: XML/XSD/Schematron Expert
+
+overview:
+  summary: This skill provides comprehensive expertise for working with XML technologies.
+  capabilities:
+    - "XML parsing & validation: Well-formedness checks, XSD/DTD validation"
+    - "XSD schema design: Creating, reviewing, and debugging XML schemas"
+    - "Schematron rules: Business rule validation beyond XSD capabilities"
+    - "Namespace handling: Declaration, resolution, and troubleshooting"
+    - "XSLT transformation: XML conversion and restructuring"
+
+quick-reference:
+  xml-well-formedness-checklist:
+    - Single root element
+    - "All tags properly closed (<element></element> or <element/>)"
+    - Proper nesting (no overlapping tags)
+    - Attribute values in quotes
+    - "Special characters escaped: &lt; &gt; &amp; &quot; &apos;"
+    - 'Valid XML declaration: <?xml version="1.0" encoding="UTF-8"?>'
+  common-xsd-data-types:
+    - type: xs:string
+      description: Character data
+      example: "Hello World"
+    - type: xs:integer
+      description: Whole numbers
+      example: 42
+    - type: xs:decimal
+      description: Decimal numbers
+      example: 3.14
+    - type: xs:boolean
+      description: true/false
+      example: true
+    - type: xs:date
+      description: ISO date
+      example: "2024-01-15"
+    - type: xs:dateTime
+      description: ISO datetime
+      example: "2024-01-15T10:30:00"
+    - type: xs:time
+      description: Time of day
+      example: "10:30:00"
+    - type: xs:duration
+      description: ISO duration
+      example: P1Y2M3D
+    - type: xs:anyURI
+      description: URI/URL
+      example: "https://example.com"
+
+validation-approaches:
+  - name: XML Well-Formedness (No Schema)
+    purpose: Check basic XML syntax without schema validation.
+    commands:
+      linux-mac: |
+        xmllint --noout document.xml
+      windows-powershell: |
+        [xml](Get-Content document.xml)
+  - name: XSD Schema Validation
+    purpose: Validate XML against an XSD schema.
+    commands:
+      linux-mac: |
+        xmllint --noout --schema schema.xsd document.xml
+      java: |
+        java -cp xerces.jar org.apache.xerces.parsers.SAXParser -v -s schema.xsd document.xml
+  - name: Schematron Validation
+    purpose: Validate business rules that XSD cannot express.
+    commands:
+      xmllint: |
+        xmllint --schematron rules.sch document.xml
+      java: |
+        java -jar ph-schematron.jar -s rules.sch -i document.xml
+
+xsd-schema-design-patterns:
+  simple-element-with-restrictions: |
+    <xs:element name="email">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:element>
+  complex-type-with-sequence: |
+    <xs:complexType name="AddressType">
+      <xs:sequence>
+        <xs:element name="Street" type="xs:string"/>
+        <xs:element name="City" type="xs:string"/>
+        <xs:element name="PostalCode" type="xs:string"/>
+        <xs:element name="Country" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  optional-and-repeating-elements: |
+    <xs:element name="Items">
+      <xs:complexType>
+        <xs:sequence>
+          <xs:element name="Item" type="ItemType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:complexType>
+    </xs:element>
+  choice-alternative-elements: |
+    <xs:complexType name="ContactType">
+      <xs:choice>
+        <xs:element name="Email" type="xs:string"/>
+        <xs:element name="Phone" type="xs:string"/>
+        <xs:element name="Fax" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  extension-inheritance: |
+    <xs:complexType name="EmployeeType">
+      <xs:complexContent>
+        <xs:extension base="PersonType">
+          <xs:sequence>
+            <xs:element name="EmployeeId" type="xs:string"/>
+            <xs:element name="Department" type="xs:string"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+
+schematron-patterns:
+  basic-assertion: |
+    <sch:schema xmlns:sch="http://purl.oclc.org/dsdl/schematron">
+      <sch:pattern id="basic-checks">
+        <sch:rule context="Invoice">
+          <sch:assert test="InvoiceNumber">
+            Invoice must have an InvoiceNumber
+          </sch:assert>
+        </sch:rule>
+      </sch:pattern>
+    </sch:schema>
+  conditional-validation: |
+    <sch:rule context="Payment">
+      <sch:assert test="not(Method = 'CreditCard') or CardNumber">
+        Credit card payments require CardNumber
+      </sch:assert>
+    </sch:rule>
+  cross-element-validation: |
+    <sch:rule context="Order">
+      <sch:assert test="ShipDate >= OrderDate">
+        Ship date cannot be before OrderDate
+      </sch:assert>
+    </sch:rule>
+  sum-calculation-validation: |
+    <sch:rule context="Invoice">
+      <sch:assert test="abs(sum(LineItem/Amount) - TotalAmount) &lt; 0.01">
+        Sum of line items must equal total amount
+      </sch:assert>
+    </sch:rule>
+  uniqueness-check: |
+    <sch:rule context="Items">
+      <sch:assert test="count(Item/Id) = count(distinct-values(Item/Id))">
+        Item IDs must be unique
+      </sch:assert>
+    </sch:rule>
+
+namespace-handling:
+  declaring-namespaces: |
+    <!-- Default namespace -->
+    <Invoice xmlns="http://example.com/invoice">
+      <LineItem>...</LineItem>
+    </Invoice>
+
+    <!-- Prefixed namespace -->
+    <inv:Invoice xmlns:inv="http://example.com/invoice">
+      <inv:LineItem>...</inv:LineItem>
+    </inv:Invoice>
+
+    <!-- Multiple namespaces -->
+    <Invoice xmlns="http://example.com/invoice"
+             xmlns:cust="http://example.com/customer"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <cust:Customer>...</cust:Customer>
+    </Invoice>
+  xsd-with-target-namespace: |
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               targetNamespace="http://example.com/invoice"
+               xmlns:inv="http://example.com/invoice"
+               elementFormDefault="qualified">
+      <xs:element name="Invoice" type="inv:InvoiceType"/>
+    </xs:schema>
+  schematron-with-namespaces: |
+    <sch:schema xmlns:sch="http://purl.oclc.org/dsdl/schematron">
+      <sch:ns prefix="inv" uri="http://example.com/invoice"/>
+      <sch:pattern>
+        <sch:rule context="inv:Invoice">
+          <sch:assert test="inv:InvoiceNumber">
+            Invoice must have an InvoiceNumber
+          </sch:assert>
+        </sch:rule>
+      </sch:pattern>
+    </sch:schema>
+
+common-issues-and-solutions:
+  - issue: Element not expected
+    cause: Element order does not match schema sequence.
+    solution: Check xs:sequence order in the XSD and reorder XML elements.
+  - issue: Namespace prefix not bound
+    cause: Using a prefix without declaring it.
+    solution: Add xmlns:prefix="namespace-uri" to the element or an ancestor.
+  - issue: cvc-complex-type.2.4.a
+    cause: Invalid child element in a complex type.
+    solution: Check the schema for allowed child elements.
+  - issue: Schematron rule not firing
+    cause: XPath context does not match because of namespaces.
+    solution: Declare the namespace with sch:ns and use the prefix in XPath.
+
+workflow-guidelines:
+  creating-xsd-schemas:
+    - Start with sample XML documents
+    - Identify reusable types and define named complexTypes
+    - Use meaningful element and type names
+    - Add documentation with xs:annotation and xs:documentation
+    - Consider using elementFormDefault="qualified"
+    - Test with valid and invalid documents
+  writing-schematron-rules:
+    - Identify business rules that XSD cannot enforce
+    - Write clear, actionable error messages
+    - Use appropriate XPath 1.0 or 2.0 expressions
+    - Group related rules in patterns
+    - Test edge cases thoroughly
+    - Consider phase-based validation for complex scenarios
+  debugging-xml-issues:
+    - First check well-formedness without a schema
+    - Then validate against the schema
+    - Check that namespace declarations match the schema
+    - Verify element and attribute names exactly; names are case-sensitive
+    - Check for invisible characters such as BOM or zero-width spaces
+
+reference-files:
+  - file: xsd-reference.md
+    description: Complete XSD type system and patterns
+  - file: schematron-reference.md
+    description: Advanced Schematron patterns and XPath
+  - file: namespace-guide.md
+    description: Namespace troubleshooting
+  - file: xpath-reference.md
+    description: XPath expressions and functions
+  - file: xslt-reference.md
+    description: XSLT transformation patterns
+  - file: xml-standards-guide.md
+    description: UBL, PEPPOL, EN16931, and ZUGFeRD
